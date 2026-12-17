@@ -6,6 +6,7 @@ Documento maestro para construir el SICE en **Claude Code**. Reúne todo lo que 
 - Reemplaza como guía general a `claude/diseno-app-cementerio.md`. Ese documento sigue valiendo como **referencia técnica del módulo de rastrillaje y planos** (geometría CAD, Sector 17, orden de sectores).
 - Se construye **de cero**, en un **repositorio nuevo**. La app anterior (`app-cementerio-ezeiza`) queda solo como referencia.
 - Nombre en pantalla e ícono: **SICE — Sistema Integral Cementerio Ezeiza**.
+- **Documentos y formularios:** la lista completa de lo que emite cada proceso está en `docs/anexo-documentos.md`, y los modelos reales (en blanco, sin datos personales) en `docs/modelos/`. **Usarlos antes de pedir fotos a Glo.**
 
 ---
 
