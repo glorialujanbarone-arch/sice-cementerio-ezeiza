@@ -106,3 +106,81 @@ h1, h2, p { margin: 0; }
   padding: 16px 20px calc(env(safe-area-inset-bottom) + 16px);
   border-top: 1px solid var(--borde); background: #fff;
 }
+
+/* ---------- Etapa 1: ingreso, menú, usuarios, auditoría ---------- */
+.encabezado-titulo { flex: 1; min-width: 0; }
+.encabezado-usuario { display: grid; text-align: right; font-size: 0.85rem; }
+.usuario-nombre { font-weight: 600; }
+.usuario-rol { opacity: 0.85; }
+.menu {
+  max-width: 1040px; margin: 12px auto 0; display: flex; flex-wrap: wrap; gap: 6px;
+}
+.menu button {
+  background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 999px; padding: 8px 14px; font-size: 0.92rem; cursor: pointer; min-height: 40px;
+}
+.menu button.activo { background: #fff; color: var(--azul); border-color: #fff; font-weight: 600; }
+.menu button.salir { margin-left: auto; }
+.menu button:focus-visible { outline: 3px solid #9cc2ee; outline-offset: 2px; }
+
+.ingreso { max-width: 460px; width: 100%; justify-self: center; }
+.formulario { display: grid; gap: 14px; margin-top: 10px; }
+.formulario label, .campos label { display: grid; gap: 6px; font-weight: 600; font-size: 0.92rem; color: var(--texto); }
+input, select {
+  font: inherit; font-weight: 400; padding: 11px 12px; border: 1px solid var(--borde); border-radius: 10px;
+  background: #fff; color: var(--texto); min-height: 46px; width: 100%;
+}
+input:focus, select:focus { outline: 2px solid var(--azul); outline-offset: 0; border-color: var(--azul); }
+.boton-primario:disabled { opacity: 0.55; cursor: default; }
+.boton-secundario {
+  justify-self: start; background: #fff; color: var(--azul); border: 1px solid var(--azul);
+  border-radius: 10px; padding: 11px 18px; font-size: 0.95rem; font-weight: 600; cursor: pointer; min-height: 46px;
+}
+.error-form { color: var(--error) !important; font-weight: 600; font-size: 0.92rem; }
+.mensaje-aviso {
+  background: #fff7e0; border: 1px solid #f0d48a; color: #6b4e00; border-radius: 10px;
+  padding: 12px 14px; max-width: 460px; justify-self: center; width: 100%;
+}
+.destacado { color: var(--aviso) !important; font-weight: 600; }
+.ayuda { margin-top: 6px; font-size: 0.92rem; color: var(--texto-suave); }
+.ayuda summary { cursor: pointer; color: var(--azul); font-weight: 600; }
+.ayuda ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+
+.usuario { display: grid; gap: 14px; }
+.usuario.pendiente { border-left: 4px solid var(--aviso); }
+.usuario-cabecera { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.usuario-cabecera h2 { font-size: 1.05rem; }
+.estado-usuario { font-size: 0.8rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.estado-usuario.ok { background: #e4f4ea; color: var(--ok); }
+.estado-usuario.aviso { background: #fff3d6; color: #8a5e00; }
+.etiqueta-inline { font-size: 0.72rem; background: var(--azul-claro); color: var(--azul); padding: 2px 8px; border-radius: 999px; vertical-align: middle; }
+.campos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; }
+.casilla { display: flex !important; align-items: center; gap: 10px; min-height: 46px; }
+.casilla input { width: 20px; min-height: 20px; height: 20px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.acciones .boton-primario { margin-top: 0; }
+
+.titulo-seccion { color: var(--azul-oscuro); font-size: 1.3rem; margin-bottom: 4px; }
+.tabla-contenedor { overflow-x: auto; margin-top: 12px; }
+.tabla, .tabla-permisos { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.tabla th, .tabla td, .tabla-permisos th, .tabla-permisos td {
+  text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--borde); vertical-align: top;
+}
+.tabla th, .tabla-permisos th { color: var(--texto-suave); font-weight: 600; background: var(--fondo); }
+.tabla-permisos select { min-height: 38px; padding: 6px 8px; }
+.tabla-permisos tr.modificado td { background: #fffbea; }
+.sin-corte { white-space: nowrap; }
+
+.notificacion {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%);
+  background: var(--texto); color: #fff; padding: 12px 18px; border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18); font-weight: 600; z-index: 10; animation: aparecer 0.2s ease-out;
+}
+.notificacion-ok { background: var(--ok); }
+.notificacion-error { background: var(--error); }
+@keyframes aparecer { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+@media (max-width: 600px) {
+  .encabezado-usuario { display: none; }
+  .menu button.salir { margin-left: 0; }
+}
