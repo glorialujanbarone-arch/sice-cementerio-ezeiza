@@ -47,3 +47,14 @@ export function ubicacion(e) {
   if (e.nivel) partes.push(`Nivel ${e.nivel}`)
   return partes.join(' · ') || 'Sin ubicación'
 }
+
+// Plazo inicial (confirmado por Glo el 17/12/2026): tierra y nicho, 5 años
+// desde la inhumación. Si hay renovaciones, manda el último vencimiento.
+export const ANIOS_PLAZO_INICIAL = 5
+export function vencimientoInicial(fechaInhumacion) {
+  if (!fechaInhumacion) return null
+  const [a, m, d] = fechaInhumacion.split('-').map(Number)
+  const f = new Date(Date.UTC(a + ANIOS_PLAZO_INICIAL, m - 1, d))
+  if (f.getUTCMonth() !== m - 1) f.setUTCDate(0) // 29/02 → 28/02
+  return f.toISOString().slice(0, 10)
+}

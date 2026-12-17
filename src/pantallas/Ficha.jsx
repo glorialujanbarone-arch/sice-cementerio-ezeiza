@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { useAviso } from '../lib/aviso.jsx'
-import { ESTADOS, fecha, semaforo, ubicacion } from '../lib/expedientes.js'
+import { ANIOS_PLAZO_INICIAL, ESTADOS, fecha, semaforo, ubicacion, vencimientoInicial } from '../lib/expedientes.js'
 import { COLUMNAS, TIPOS_REVISION } from '../lib/libro.js'
 
 export default function Ficha({ id, perfil, volver }) {
@@ -36,7 +36,8 @@ export default function Ficha({ id, perfil, volver }) {
   if (noExiste) return <section className="tarjeta"><p>El expediente no existe.</p><button className="boton-secundario" onClick={volver}>Volver</button></section>
   if (!e) return <section className="tarjeta"><p>Cargando expediente…</p></section>
 
-  const ultimo = renov.map((r) => r.vencimiento).filter(Boolean).sort().pop()
+  const inicial = vencimientoInicial(e.fecha_inhumacion)
+  const ultimo = renov.map((r) => r.vencimiento).filter(Boolean).sort().pop() || inicial
   const s = semaforo(e.estado, ultimo)
   const pendientes = revisiones.filter((r) => r.estado === 'pendiente')
   const dudoso = (valor, original) => (!valor && original ? <span className="dudoso">“{original}” (no se pudo leer)</span> : valor)
@@ -91,7 +92,8 @@ export default function Ficha({ id, perfil, volver }) {
       <section className="tarjeta">
         <h2>Línea de tiempo</h2>
         <ol className="linea-tiempo">
-          <li><b>Inhumación</b> {dudoso(fecha(e.fecha_inhumacion), e.fecha_inhumacion_original) || 'sin fecha'}</li>
+          <li><b>Inhumación</b> {dudoso(fecha(e.fecha_inhumacion), e.fecha_inhumacion_original) || 'sin fecha'}
+            {inicial && <> — vence {fecha(inicial)} ({ANIOS_PLAZO_INICIAL} años)</>}</li>
           {renov.map((r) => (
             <li key={r.id}>
               <b>{r.numero}.ª renovación</b> {dudoso(fecha(r.fecha), r.fecha_original) || 'sin fecha'}

@@ -40,7 +40,12 @@ Aprobada por Glo el 17/12/2026. Diseño: secciones 3, 4, 21 y 22.
 - Ninguna regla de color dio las cifras del primer recuento (2.112 / 1.028): las filas están pintadas casi siempre enteras, con cualquier regla dan ~2.490 rojas y 1.456 celestes. Se concluyó que el primer recuento no leyó todos los tonos. Glo importó con la regla "al menos 2 celdas pintadas" y pasó el tono #FF0066 (1 fila) a rojo.
 - Resultado: 13.031 expedientes (10.540 activos, 2.239 exhumados, 252 posibles exhumados), 1.456 celestes, 3.544 renovaciones, 4.071 casos para revisar (628 parcelas con doble ocupación).
 
+## Plazo inicial (confirmado por Glo el 17/12/2026) — versión 0.3.2
+
+- Tierra y nicho: **5 años desde la inhumación**. Si hay renovaciones, el semáforo usa el último vencimiento renovado.
+- `supabase/migrations/0005_vencimiento_inicial.sql` (aplicada): el buscador calcula el vencimiento así.
+- Con este criterio, de los 10.540 expedientes activos: 7.141 vencidos, 117 vencen en los próximos 60 días, 3.264 al día y 18 sin fecha de inhumación.
+
 ## Pendiente de confirmar con Glo
 
-- **Plazo inicial** de una inhumación sin renovaciones (tierra y nicho): hoy el semáforo usa solo los vencimientos escritos en el Libro; si no hay, muestra "Sin vencimiento registrado".
 - Unificación de nombres de cocherías.
