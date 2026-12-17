@@ -184,3 +184,19 @@ input:focus, select:focus { outline: 2px solid var(--azul); outline-offset: 0; b
   .encabezado-usuario { display: none; }
   .menu button.salir { margin-left: 0; }
 }
+
+/* Alta de usuario y contraseña temporal (se muestra una sola vez) */
+.usuario.nuevo { border-left: 4px solid var(--azul); }
+.modal-fondo {
+  position: fixed; inset: 0; z-index: 50; background: rgba(15, 30, 50, 0.45);
+  display: grid; place-items: center; padding: 16px;
+}
+.modal { max-width: 460px; width: 100%; }
+.datos-acceso { display: grid; grid-template-columns: 1fr; gap: 2px; margin: 16px 0; }
+.datos-acceso dd + dt { margin-top: 10px; }
+.modal .acciones { margin-top: 16px; }
+.datos-acceso dt { color: var(--texto-suave, #5a6b80); }
+.clave-temporal {
+  margin: 0; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 1.35rem; font-weight: 700; letter-spacing: 0.05em; color: var(--azul-oscuro); white-space: nowrap;
+}

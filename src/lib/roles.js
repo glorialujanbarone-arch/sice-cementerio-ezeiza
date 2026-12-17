@@ -28,7 +28,9 @@ export const ACCIONES = {
   ingreso_rechazado_inactivo: 'Ingreso de usuario no habilitado',
   cambio_de_clave: 'Cambio de contraseña',
   modificacion_usuario: 'Modificación de usuario',
-  permiso_individual: 'Cambio de permiso individual'
+  permiso_individual: 'Cambio de permiso individual',
+  alta_usuario: 'Alta de usuario',
+  restablecimiento_de_clave: 'Restablecimiento de contraseña'
 }
 
 // El personal sin email entra con un nombre de usuario. Por dentro se usa un

@@ -29,7 +29,8 @@ export default function Auditoria() {
       return `${quien || ''}: ${partes.join(', ') || 'sin cambios'}`
     }
     if (ev.accion === 'permiso_individual') return `${quien || ''}: ${d.permiso} (${d.valor})`
-    if (ev.accion === 'alta_cuenta') return quien || ''
+    if (ev.accion === 'alta_cuenta' || ev.accion === 'restablecimiento_de_clave') return quien || ''
+    if (ev.accion === 'alta_usuario') return `${d.nombre || quien || ''} (usuario ${d.usuario}), ${ROLES[d.rol] || d.rol}`
     return ''
   }
 

@@ -3,12 +3,103 @@ import { supabase } from '../lib/supabase.js'
 import { ROLES } from '../lib/roles.js'
 import { useAviso } from '../lib/aviso.jsx'
 
+// Contraseña temporal fácil de dictar: sin letras ni números que se confundan
+// (sin l, 1, o, 0, i). Ejemplo: kpw7-m3ta-hx9e
+const LETRAS = 'abcdefghjkmnpqrstuvwxyz23456789'
+function claveTemporal() {
+  const n = new Uint32Array(12)
+  crypto.getRandomValues(n)
+  const c = Array.from(n, (x) => LETRAS[x % LETRAS.length]).join('')
+  return `${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8)}`
+}
+
+// Muestra la contraseña temporal UNA sola vez. No se guarda en ningún lado.
+function ClaveUnaVez({ datos, alCerrar }) {
+  const [copiado, setCopiado] = useState(false)
+  async function copiar() {
+    try { await navigator.clipboard.writeText(datos.clave); setCopiado(true) } catch { /* sin portapapeles */ }
+  }
+  return (
+    <div className="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="titulo-clave">
+      <div className="modal tarjeta">
+        <h2 id="titulo-clave">{datos.titulo}</h2>
+        <p>Entréguele estos datos a <b>{datos.nombre}</b> en persona:</p>
+        <dl className="datos-acceso">
+          <dt>Usuario</dt><dd className="clave-temporal">{datos.usuario}</dd>
+          <dt>Contraseña temporal</dt><dd className="clave-temporal">{datos.clave}</dd>
+        </dl>
+        <p className="destacado">Anótela ahora: esta contraseña no se vuelve a mostrar.
+          Al entrar por primera vez, el sistema le pedirá que elija una propia.</p>
+        <div className="acciones">
+          <button className="boton-secundario" onClick={copiar}>{copiado ? 'Copiada' : 'Copiar contraseña'}</button>
+          <button className="boton-primario" onClick={alCerrar}>Ya la anoté</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function NuevoUsuario({ alCrear, alCancelar, aviso }) {
+  const [usuario, setUsuario] = useState('')
+  const [nombre, setNombre] = useState('')
+  const [rol, setRol] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  async function crear(e) {
+    e.preventDefault()
+    const u = usuario.trim().toLowerCase()
+    if (!/^[a-z][a-z0-9._-]{2,29}$/.test(u)) {
+      return aviso('El usuario debe tener entre 3 y 30 caracteres: letras sin tildes, números, punto o guion, y empezar con una letra.', 'error')
+    }
+    if (!nombre.trim()) return aviso('Complete el nombre y apellido.', 'error')
+    if (!rol) return aviso('Seleccione un rol.', 'error')
+    const clave = claveTemporal()
+    setEnviando(true)
+    const { error } = await supabase.rpc('admin_crear_usuario',
+      { p_usuario: u, p_nombre: nombre.trim(), p_rol: rol, p_clave_temporal: clave })
+    setEnviando(false)
+    if (error) return aviso(error.message, 'error')
+    alCrear({ titulo: 'Usuario creado', nombre: nombre.trim(), usuario: u, clave })
+  }
+
+  return (
+    <form className="tarjeta usuario nuevo" onSubmit={crear}>
+      <h2>Nuevo usuario</h2>
+      <p className="nota">Sugerencia de usuario: inicial del nombre y apellido, en minúsculas y sin tildes
+        (Juan Pérez → <i>jperez</i>). Si ya existe, agregue un número (<i>jperez2</i>).</p>
+      <div className="campos">
+        <label>Usuario
+          <input value={usuario} onChange={(e) => setUsuario(e.target.value.toLowerCase().replace(/\s/g, ''))}
+            autoCapitalize="none" autoComplete="off" spellCheck="false" maxLength={30} required />
+        </label>
+        <label>Nombre y apellido
+          <input value={nombre} onChange={(e) => setNombre(e.target.value)} required />
+        </label>
+        <label>Rol
+          <select value={rol} onChange={(e) => setRol(e.target.value)} required>
+            <option value="">— Seleccione —</option>
+            {Object.entries(ROLES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className="acciones">
+        <button className="boton-primario" type="submit" disabled={enviando}>
+          {enviando ? 'Creando…' : 'Crear usuario'}
+        </button>
+        <button className="boton-secundario" type="button" onClick={alCancelar}>Cancelar</button>
+      </div>
+    </form>
+  )
+}
+
 export default function Usuarios({ perfil }) {
   const [lista, setLista] = useState(null)
   const [permisos, setPermisos] = useState([])
   const [porRol, setPorRol] = useState([])
   const [individuales, setIndividuales] = useState([])
   const [abierto, setAbierto] = useState(null)
+  const [creando, setCreando] = useState(false)
+  const [claveMostrada, setClaveMostrada] = useState(null)
   const aviso = useAviso()
 
   const cargar = useCallback(async () => {
@@ -35,29 +126,39 @@ export default function Usuarios({ perfil }) {
         <h1>Usuarios</h1>
         <p>Alta, habilitación, rol y permisos individuales del personal.</p>
         {pendientes > 0 && <p className="destacado">{pendientes} usuario(s) pendiente(s) de habilitación.</p>}
+        {!creando && (
+          <div className="acciones">
+            <button className="boton-primario" onClick={() => setCreando(true)}>Nuevo usuario</button>
+          </div>
+        )}
         <details className="ayuda">
-          <summary>¿Cómo dar de alta a una persona nueva?</summary>
+          <summary>¿Cómo funciona el alta y la recuperación de acceso?</summary>
           <ol>
-            <li>En Supabase, proyecto <b>sice</b>: <i>Authentication → Users → Add user → Create new user</i>.</li>
-            <li>Con email: escriba su email. Sin email: escriba <b>nombredeusuario@sice.invalid</b> (por ejemplo <i>jperez@sice.invalid</i>); esa persona entra escribiendo solo <i>jperez</i>.</li>
-            <li>Escriba una contraseña inicial y tilde <i>Auto Confirm User</i>. Entréguele la contraseña inicial: el sistema le pedirá cambiarla en el primer ingreso.</li>
-            <li>Vuelva a esta pantalla: la persona aparece como pendiente. Complete nombre y rol, y marque <i>Habilitado</i>.</li>
+            <li><b>Alta:</b> toque <i>Nuevo usuario</i>, escriba usuario, nombre y rol. El sistema crea la cuenta ya habilitada y muestra una contraseña temporal <b>una sola vez</b>.</li>
+            <li>Entréguele usuario y contraseña en persona. Al entrar, el sistema le pide elegir una contraseña propia.</li>
+            <li><b>Si alguien olvida su contraseña:</b> abra su ficha y toque <i>Restablecer contraseña</i>. Se genera una temporal nueva y se cierran sus sesiones abiertas.</li>
+            <li>Para dar de baja a alguien, destilde <i>Habilitado</i> y guarde. Todo queda en el registro de auditoría.</li>
           </ol>
         </details>
       </section>
+
+      {creando && <NuevoUsuario aviso={aviso} alCancelar={() => setCreando(false)}
+        alCrear={async (datos) => { setCreando(false); setClaveMostrada(datos); await cargar() }} />}
+      {claveMostrada && <ClaveUnaVez datos={claveMostrada} alCerrar={() => setClaveMostrada(null)} />}
 
       {lista.map((u) => (
         <FichaUsuario key={u.id} u={u} esYo={u.id === perfil.id} abierto={abierto === u.id}
           alAbrir={() => setAbierto(abierto === u.id ? null : u.id)}
           permisos={permisos} porRol={porRol}
           individuales={individuales.filter((x) => x.usuario_id === u.id)}
-          alGuardar={async (msg) => { await cargar(); aviso(msg) }} aviso={aviso} />
+          alGuardar={async (msg) => { await cargar(); aviso(msg) }} aviso={aviso}
+          alRestablecer={setClaveMostrada} />
       ))}
     </>
   )
 }
 
-function FichaUsuario({ u, esYo, abierto, alAbrir, permisos, porRol, individuales, alGuardar, aviso }) {
+function FichaUsuario({ u, esYo, abierto, alAbrir, permisos, porRol, individuales, alGuardar, aviso, alRestablecer }) {
   const [nombre, setNombre] = useState(u.nombre_completo)
   const [rol, setRol] = useState(u.rol || '')
   const [activo, setActivo] = useState(u.activo)
@@ -73,6 +174,16 @@ function FichaUsuario({ u, esYo, abierto, alAbrir, permisos, porRol, individuale
     setGuardando(false)
     if (error) return aviso(error.message, 'error')
     alGuardar('Cambios guardados')
+  }
+
+  async function restablecer() {
+    const quien = u.nombre_completo || u.usuario || u.email
+    if (!window.confirm(`¿Restablecer la contraseña de ${quien}?\n\nSe generará una contraseña temporal nueva y se cerrarán sus sesiones abiertas.`)) return
+    const clave = claveTemporal()
+    const { error } = await supabase.rpc('admin_restablecer_clave', { p_id: u.id, p_clave_temporal: clave })
+    if (error) return aviso(error.message, 'error')
+    alRestablecer({ titulo: 'Contraseña restablecida', nombre: quien, usuario: u.usuario || u.email, clave })
+    alGuardar('Contraseña restablecida')
   }
 
   async function cambiarPermiso(codigo, valor) {
@@ -120,6 +231,7 @@ function FichaUsuario({ u, esYo, abierto, alAbrir, permisos, porRol, individuale
             {abierto ? 'Ocultar permisos' : 'Permisos individuales'}
           </button>
         )}
+        {!esYo && <button className="boton-secundario" onClick={restablecer}>Restablecer contraseña</button>}
       </div>
 
       {abierto && (

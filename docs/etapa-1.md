@@ -38,17 +38,21 @@
 
 > A confirmar con Glo: si la Supervisión de Campo debe ver datos de deudos (el diseño no lo dice; hoy está habilitado).
 
-## Cómo dar de alta a una persona
+## Cómo dar de alta a una persona (desde el SICE, versión 0.2.1)
 
-1. Supabase, proyecto **sice** → *Authentication → Users → Add user → Create new user*.
-2. Email de la persona, o `nombredeusuario@sice.invalid` si no tiene email.
-3. Contraseña inicial y tildar *Auto Confirm User*. Entregarle la contraseña inicial: el sistema le pide cambiarla al entrar.
-4. En el SICE → *Usuarios*: completar nombre, rol y marcar *Habilitado*.
+1. *Usuarios* → **Nuevo usuario**: usuario (inicial + apellido, minúsculas, sin tildes: `jperez`; si existe, `jperez2`), nombre y apellido, rol.
+2. El sistema crea la cuenta **ya habilitada** y muestra una contraseña temporal (ej. `kpw7-m3ta-hx9e`) **una sola vez**. No se guarda en ningún lado.
+3. Entregarle usuario y contraseña en persona. Al entrar, el sistema le obliga a elegir una contraseña propia.
+
+**Si alguien olvida su contraseña:** en su ficha, **Restablecer contraseña**. Se genera una temporal nueva, se cierran sus sesiones abiertas y debe cambiarla al entrar. Nadie puede restablecer su propia contraseña por esta vía (para eso está *Cambiar contraseña*).
+
+Ambas acciones quedan en la auditoría (*Alta de usuario*, *Restablecimiento de contraseña*), sin la contraseña.
 
 Para **dar de baja**: destildar *Habilitado* (la cuenta no se borra, para conservar el rastro).
 
 ## Base de datos
 
-- `supabase/migrations/0001_usuarios_permisos_auditoria.sql` y `0002_perfiles_email.sql`, aplicadas el 17/12/2026 en el proyecto `sice`.
+- `supabase/migrations/0001_usuarios_permisos_auditoria.sql`, `0002_perfiles_email.sql` y `0003_alta_y_restablecimiento.sql`, aplicadas el 17/12/2026 en el proyecto `sice`.
+- 0003 verificada con 11 pruebas en una transacción deshecha: la cuenta creada tiene la misma estructura que las del panel de Supabase y la contraseña temporal es válida; rechaza usuarios repetidos, con tildes o espacios; la Asesoría no puede restablecer la suya; la Supervisión de Administración no puede crear usuarios ni restablecer contraseñas; ambas acciones quedan en la auditoría.
 - Toda modificación pasa por funciones que verifican el permiso y dejan rastro; las tablas no admiten escrituras directas desde la app.
 - Verificado con 18 pruebas de seguridad en una transacción que se deshizo (no quedaron datos de prueba): cuentas nuevas pendientes, cada rol ve solo lo suyo, nadie escribe la auditoría directo, nadie se cambia el propio rol, la asesora no puede deshabilitarse a sí misma, el anónimo no ve nada, el registro no se puede modificar ni borrar.
