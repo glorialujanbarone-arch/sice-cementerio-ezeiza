@@ -35,6 +35,11 @@ Aprobada por Glo el 17/12/2026. Diseño: secciones 3, 4, 21 y 22.
 - Los colores **no** coincidieron (2.490 rojas en vez de 2.112; 1.456 celestes en vez de 1.028): la regla "2 celdas pintadas" cuenta celdas sueltas.
 - Versión 0.3.1: la vista previa compara varias reglas (cantidad de celdas pintadas, fila entera, celdas con datos, celda de la fecha/orden/nombre) y marca la que coincide. Hay que descartar la importación y volver a importar con la regla correcta.
 
+## Importación definitiva (17/12/2026, 06:39)
+
+- Ninguna regla de color dio las cifras del primer recuento (2.112 / 1.028): las filas están pintadas casi siempre enteras, con cualquier regla dan ~2.490 rojas y 1.456 celestes. Se concluyó que el primer recuento no leyó todos los tonos. Glo importó con la regla "al menos 2 celdas pintadas" y pasó el tono #FF0066 (1 fila) a rojo.
+- Resultado: 13.031 expedientes (10.540 activos, 2.239 exhumados, 252 posibles exhumados), 1.456 celestes, 3.544 renovaciones, 4.071 casos para revisar (628 parcelas con doble ocupación).
+
 ## Pendiente de confirmar con Glo
 
 - **Plazo inicial** de una inhumación sin renovaciones (tierra y nicho): hoy el semáforo usa solo los vencimientos escritos en el Libro; si no hay, muestra "Sin vencimiento registrado".
