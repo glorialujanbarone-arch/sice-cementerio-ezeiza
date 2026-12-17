@@ -1,4 +1,4 @@
-# SICE — Etapa 2: el Libro dentro del sistema (versión 0.3.0)
+# SICE — Etapa 2: el Libro dentro del sistema (versión 0.3.1)
 
 Aprobada por Glo el 17/12/2026. Diseño: secciones 3, 4, 21 y 22.
 
@@ -28,6 +28,12 @@ Aprobada por Glo el 17/12/2026. Diseño: secciones 3, 4, 21 y 22.
 - Tablas: `expedientes`, `renovaciones`, `expedientes_deudo`, `expedientes_original`, `revisiones`, `importaciones`, `consultas`. Desde la app no se puede escribir directo: todo pasa por funciones que verifican el permiso y dejan rastro.
 - Verificado con 25 pruebas en una transacción deshecha (importación por lotes, no finaliza si faltan filas, buscador con y sin tildes, DNI con y sin puntos, orden y parcela; correcciones con motivo y auditoría; no se puede descartar con correcciones; administrativo y pozero no corrigen; el pozero no ve datos del deudo; el anónimo no ve nada).
 - Rendimiento medido con 13.031 expedientes: lote de 250 filas en 43 ms; cada búsqueda unos 160 ms.
+
+## Primera importación (17/12/2026) y ajuste de colores
+
+- Se importaron 13.031 expedientes; coincidieron total, repetidos (3012, 5223), faltante (7208) y la fila "*-".
+- Los colores **no** coincidieron (2.490 rojas en vez de 2.112; 1.456 celestes en vez de 1.028): la regla "2 celdas pintadas" cuenta celdas sueltas.
+- Versión 0.3.1: la vista previa compara varias reglas (cantidad de celdas pintadas, fila entera, celdas con datos, celda de la fecha/orden/nombre) y marca la que coincide. Hay que descartar la importación y volver a importar con la regla correcta.
 
 ## Pendiente de confirmar con Glo
 

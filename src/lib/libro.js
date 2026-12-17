@@ -179,29 +179,72 @@ export function clasificarColor(hex) {
   return 'ninguno'
 }
 
-// Color de una fila: el relleno que más se repite (si está en 2 celdas o más);
-// si no hay relleno, el color de letra que más se repite.
-function colorDeFila(fila, tema) {
-  const rellenos = {}, letras = {}
+// Pintura de una fila: qué columnas tienen cada color de relleno y de letra.
+function pinturaDeFila(fila, tema) {
+  const rellenos = {}, letras = {}, conDatos = []
   for (let c = 1; c <= N_COL; c++) {
     const celda = fila.getCell(c)
+    const tieneDato = celda.value !== null && celda.value !== undefined && celda.value !== ''
+    if (tieneDato) conDatos.push(c - 1)
     const f = celda.fill
     if (f && f.type === 'pattern' && f.pattern && f.pattern !== 'none') {
       const hex = colorAHex(f.fgColor, tema)
-      if (hex && hex !== 'FFFFFF') rellenos[hex] = (rellenos[hex] || 0) + 1
+      if (hex && hex !== 'FFFFFF') (rellenos[hex] = rellenos[hex] || []).push(c - 1)
     }
     const fc = celda.font?.color
     const hexL = fc && colorAHex(fc, tema)
-    if (hexL && hexL !== '000000' && celda.value !== null && celda.value !== undefined && celda.value !== '') {
-      letras[hexL] = (letras[hexL] || 0) + 1
-    }
+    if (hexL && hexL !== '000000' && tieneDato) (letras[hexL] = letras[hexL] || []).push(c - 1)
   }
-  const mayor = (o) => Object.entries(o).sort((a, b) => b[1] - a[1])[0]
-  const r = mayor(rellenos)
-  if (r && r[1] >= 2) return `relleno:${r[0]}`
-  const t = mayor(letras)
-  if (t && t[1] >= 2) return `letra:${t[0]}`
+  return { rellenos, letras, conDatos }
+}
+
+// Reglas posibles para decidir si una fila "está pintada".
+// Se ofrecen todas en la vista previa y Glo elige la que coincide con
+// las cifras conocidas del Libro.
+export const REGLAS_COLOR = [
+  { id: 'minimo:2', texto: 'Al menos 2 celdas pintadas' },
+  { id: 'minimo:5', texto: 'Al menos 5 celdas pintadas' },
+  { id: 'minimo:10', texto: 'Al menos 10 celdas pintadas' },
+  { id: 'minimo:15', texto: 'Al menos 15 celdas pintadas' },
+  { id: 'minimo:20', texto: 'Al menos 20 celdas pintadas' },
+  { id: 'minimo:29', texto: 'Las 29 columnas pintadas (fila entera)' },
+  { id: 'datos', texto: 'Todas las celdas con datos pintadas' },
+  { id: 'columna:0', texto: 'Celda de la fecha (columna A) pintada' },
+  { id: 'columna:1', texto: 'Celda del N° de orden (columna B) pintada' },
+  { id: 'columna:2', texto: 'Celda del fallecido (columna C) pintada' }
+]
+
+function colorSegunRegla(p, regla) {
+  if (!p) return null
+  const [tipo, n] = regla.split(':')
+  for (const [origen, mapa] of [['relleno', p.rellenos], ['letra', p.letras]]) {
+    const lista = Object.entries(mapa).sort((a, b) => b[1].length - a[1].length)
+    let elegido = null
+    if (tipo === 'minimo') elegido = lista.find(([, cols]) => cols.length >= Math.max(2, +n))
+    else if (tipo === 'columna') elegido = lista.find(([, cols]) => cols.includes(+n))
+    else if (tipo === 'datos') elegido = p.conDatos.length >= 2 && lista.find(([, cols]) => p.conDatos.every((c) => cols.includes(c)))
+    if (elegido) return `${origen}:${elegido[0]}`
+  }
   return null
+}
+
+// Devuelve las filas con el color decidido según la regla.
+export function aplicarRegla(crudas, regla) {
+  return crudas.map((f) => ({ ...f, color: colorSegunRegla(f.pintura, regla) }))
+}
+
+// Cuántas rojas, rojas sin fecha y celestes da cada regla.
+export function compararReglas(crudas, mapa) {
+  return REGLAS_COLOR.map((r) => {
+    let rojas = 0, rojasSinFecha = 0, celestes = 0
+    for (const f of crudas) {
+      const c = colorSegunRegla(f.pintura, r.id)
+      const t = c ? mapa[c] || clasificarColor(c.split(':')[1]) : 'ninguno'
+      if (t === 'rojo') { rojas++; if (texto(f.valores[19]) === '') rojasSinFecha++ }
+      else if (t === 'celeste') celestes++
+    }
+    return { ...r, rojas, rojasSinFecha, celestes }
+  })
 }
 
 // ---------- 1) lectura cruda de la hoja ----------
@@ -220,7 +263,7 @@ export function leerHoja(workbook) {
       return
     }
     if (valores.every((v) => v === '')) return
-    crudas.push({ fila_excel: n, valores, color: colorDeFila(fila, tema) })
+    crudas.push({ fila_excel: n, valores, pintura: pinturaDeFila(fila, tema), color: null })
   })
   return {
     hojaLeida: hoja.name,
@@ -342,7 +385,7 @@ export function interpretar(crudas, mapaColores) {
     if (destino === undefined) { marcar('destino_no_reconocido', `Destino "${texto(v[10])}"`); destino = null }
 
     // Color → estado
-    const colorFila = cr.color ? (mapaColores[cr.color] || 'ninguno') : 'ninguno'
+    const colorFila = cr.color ? (mapaColores[cr.color] || clasificarColor(cr.color.split(':')[1])) : 'ninguno'
     let estado = 'activo'
     if (colorFila === 'rojo') {
       if (exhTxt) estado = 'exhumado'

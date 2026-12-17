@@ -31,7 +31,7 @@ export default function EstadoSistema() {
       <dl>
         <div><dt>Base de datos</dt><dd><span className={`punto ${estado.clase}`} />{estado.texto}</dd></div>
         <div><dt>Internet</dt><dd><span className={`punto ${enLinea ? 'ok' : 'error'}`} />{enLinea ? 'En línea' : 'Sin conexión'}</dd></div>
-        <div><dt>Versión</dt><dd>0.3.0 — Etapa 2</dd></div>
+        <div><dt>Versión</dt><dd>0.3.1 — Etapa 2</dd></div>
       </dl>
     </section>
   )

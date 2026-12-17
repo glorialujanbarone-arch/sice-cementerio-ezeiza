@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { useAviso } from '../lib/aviso.jsx'
 import { ESTADOS, fecha } from '../lib/expedientes.js'
-import { COLUMNAS, ESPERADO, TIPOS_REVISION, coloresEncontrados, interpretar, leerHoja } from '../lib/libro.js'
+import { COLUMNAS, ESPERADO, REGLAS_COLOR, TIPOS_REVISION, aplicarRegla, coloresEncontrados, compararReglas, interpretar, leerHoja } from '../lib/libro.js'
 
 const LOTE = 250
 const letra = (i) => (i < 26 ? String.fromCharCode(65 + i) : 'A' + String.fromCharCode(65 + i - 26))
@@ -17,6 +17,7 @@ export default function ImportarLibro({ irARevisar }) {
   const [leyendo, setLeyendo] = useState(false)
   const [hoja, setHoja] = useState(null)
   const [mapa, setMapa] = useState({})
+  const [regla, setRegla] = useState('minimo:2')
   const [avance, setAvance] = useState(null)
   const [terminado, setTerminado] = useState(false)
   const aviso = useAviso()
@@ -28,8 +29,10 @@ export default function ImportarLibro({ irARevisar }) {
   }
   useEffect(() => { cargarPrevia() }, [])
 
-  const colores = useMemo(() => (hoja ? coloresEncontrados(hoja.crudas) : []), [hoja])
-  const resultado = useMemo(() => (hoja ? interpretar(hoja.crudas, mapa) : null), [hoja, mapa])
+  const crudas = useMemo(() => (hoja ? aplicarRegla(hoja.crudas, regla) : []), [hoja, regla])
+  const colores = useMemo(() => coloresEncontrados(crudas), [crudas])
+  const reglas = useMemo(() => (hoja ? compararReglas(hoja.crudas, mapa) : []), [hoja, mapa])
+  const resultado = useMemo(() => (hoja ? interpretar(crudas, mapa) : null), [hoja, crudas, mapa])
 
   async function elegir(ev) {
     const f = ev.target.files?.[0]
@@ -44,7 +47,9 @@ export default function ImportarLibro({ irARevisar }) {
       const wb = new ExcelJS.Workbook()
       await wb.xlsx.load(buffer)
       const h = leerHoja(wb)
-      setMapa(Object.fromEntries(coloresEncontrados(h.crudas).map((c) => [c.clave, c.sugerido])))
+      setMapa({})
+      const coincide = compararReglas(h.crudas, {}).find((r) => r.rojas === ESPERADO.rojas && r.celestes === ESPERADO.celestes)
+      setRegla(coincide ? coincide.id : 'minimo:2')
       setHoja(h)
       setArchivo({ nombre: f.name, tamano: f.size, hash })
     } catch (e) {
@@ -62,7 +67,7 @@ export default function ImportarLibro({ irARevisar }) {
     setAvance({ hechos: 0, total: filas.length })
     const ini = await supabase.rpc('importar_libro_iniciar', {
       p_archivo: archivo.nombre, p_sha256: archivo.hash, p_filas: filas.length,
-      p_resumen: { ...resumen, faltantes: resumen.faltantes.slice(0, 200), colores: mapa }
+      p_resumen: { ...resumen, faltantes: resumen.faltantes.slice(0, 200), colores: mapa, regla_color: regla }
     })
     if (ini.error) { setAvance(null); return aviso(ini.error.message, 'error') }
     for (let i = 0; i < filas.length; i += LOTE) {
@@ -149,7 +154,7 @@ export default function ImportarLibro({ irARevisar }) {
       </section>
 
       {hoja && resultado && <VistaPrevia archivo={archivo} hoja={hoja} colores={colores} mapa={mapa} setMapa={setMapa}
-        resultado={resultado} importar={importar} />}
+        resultado={resultado} importar={importar} reglas={reglas} regla={regla} setRegla={setRegla} />}
     </>
   )
 }
@@ -165,7 +170,7 @@ function Cifra({ nombre, valor, esperado }) {
   )
 }
 
-function VistaPrevia({ archivo, hoja, colores, mapa, setMapa, resultado, importar }) {
+function VistaPrevia({ archivo, hoja, colores, mapa, setMapa, resultado, importar, reglas, regla, setRegla }) {
   const { filas, resumen } = resultado
   const otras = hoja.hojas.filter((h) => h !== hoja.hojaLeida)
   return (
@@ -205,7 +210,26 @@ function VistaPrevia({ archivo, hoja, colores, mapa, setMapa, resultado, importa
 
       <section className="tarjeta">
         <h2>3. Colores de las filas</h2>
-        <p className="nota">El sistema sugiere qué es rojo y qué es celeste. Si alguno está mal, cámbielo: las cifras de arriba se recalculan.</p>
+        <p><b>¿Cuándo se considera pintada una fila?</b> Cada regla da cifras distintas. Se marca con ✓ la que coincide con lo esperado
+          ({num(ESPERADO.rojas)} rojas, {num(ESPERADO.rojasSinFecha)} sin fecha, {num(ESPERADO.celestes)} celestes).</p>
+        <div className="tabla-contenedor">
+          <table className="tabla tabla-compacta">
+            <thead><tr><th></th><th>Regla</th><th>Rojas</th><th>Rojas sin fecha</th><th>Celestes</th><th></th></tr></thead>
+            <tbody>
+              {reglas.map((r) => {
+                const ok = r.rojas === ESPERADO.rojas && r.celestes === ESPERADO.celestes
+                return (
+                  <tr key={r.id} className={regla === r.id ? 'elegida' : ''} onClick={() => setRegla(r.id)}>
+                    <td><input type="radio" name="regla" checked={regla === r.id} onChange={() => setRegla(r.id)} aria-label={r.texto} /></td>
+                    <td>{r.texto}</td><td>{num(r.rojas)}</td><td>{num(r.rojasSinFecha)}</td><td>{num(r.celestes)}</td>
+                    <td>{ok ? '✓ coincide' : ''}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="nota">Colores encontrados con la regla elegida. El sistema sugiere qué es rojo y qué es celeste; si alguno está mal, cámbielo y las cifras se recalculan.</p>
         <div className="tabla-contenedor">
           <table className="tabla">
             <thead><tr><th>Color</th><th>Dónde</th><th>Filas</th><th>Se toma como</th></tr></thead>
@@ -216,7 +240,7 @@ function VistaPrevia({ archivo, hoja, colores, mapa, setMapa, resultado, importa
                   <td>{c.origen === 'relleno' ? 'Relleno' : 'Letra'}</td>
                   <td>{num(c.cantidad)}</td>
                   <td>
-                    <select value={mapa[c.clave]} onChange={(e) => setMapa({ ...mapa, [c.clave]: e.target.value })}>
+                    <select value={mapa[c.clave] || c.sugerido} onChange={(e) => setMapa({ ...mapa, [c.clave]: e.target.value })}>
                       <option value="rojo">Rojo (exhumado)</option>
                       <option value="celeste">Celeste (a verificar)</option>
                       <option value="ninguno">Sin significado</option>

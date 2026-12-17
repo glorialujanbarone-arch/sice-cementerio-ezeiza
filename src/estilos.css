@@ -277,3 +277,5 @@ fieldset legend { font-weight: 600; color: var(--texto-suave); padding: 0 6px; }
 .destacado-ok { color: var(--ok); font-weight: 600; }
 .boton-secundario.peligro { color: var(--error); border-color: var(--error); }
 .datos + .nota { margin-top: 10px; }
+.tabla tr.elegida td { background: var(--azul-claro); font-weight: 600; }
+.tabla tr[class] input[type=radio], .tabla input[type=radio] { min-height: auto; width: 18px; height: 18px; }
