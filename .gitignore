@@ -1,0 +1,8 @@
+# Never commit data files or secrets
+*.xlsx
+*.xls
+*.csv
+.env
+.env.*
+node_modules/
+dist/
