@@ -1,6 +1,9 @@
 // Utilidades de caja: importes, medios de pago, resultados de atención.
 
 export const MEDIOS = { efectivo: 'Efectivo', transferencia: 'Transferencia', tarjeta: 'Tarjeta de débito' }
+// Medios que se ofrecen al cobrar: los del recibo provisorio oficial (docs/modelos/caja).
+export const MEDIOS_COBRO = { efectivo: 'Efectivo', transferencia: 'Transferencia' }
+export const MEDIO_CORTO = { efectivo: 'EF', transferencia: 'TR', tarjeta: 'TD' }
 
 export const RESULTADOS = {
   renovo: 'Renovó',
@@ -29,10 +32,10 @@ export function pesos(n) {
 }
 
 export function hora(iso) {
-  return new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+  return new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 }
 
-export const numeroRecibo = (n) => String(n).padStart(8, '0')
+export const numeroRecibo = (n) => (n == null ? '' : String(n))
 
 // ---- Importe en letras (para el recibo) ----
 const UNIDADES = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce',
@@ -74,3 +77,9 @@ export function importeEnLetras(importe) {
   const de = p >= 1e6 && p % 1e6 === 0 ? ' de' : ''
   return `${texto.charAt(0).toUpperCase()}${texto.slice(1)}${de} ${p === 1 ? 'peso' : 'pesos'} con ${String(c).padStart(2, '0')}/100`
 }
+
+export function iniciales(nombre) {
+  return (nombre || '').split(/\s+/).filter(Boolean).map((p) => p[0].toUpperCase() + '.').join('')
+}
+
+export const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']

@@ -16,7 +16,7 @@ import ImportarLibro from './pantallas/ImportarLibro.jsx'
 import Caja from './pantallas/Caja.jsx'
 import Configuracion from './pantallas/Configuracion.jsx'
 import Alertas from './pantallas/Alertas.jsx'
-import { ImprimirPlanilla, ImprimirRecibo } from './pantallas/Imprimir.jsx'
+import { ImprimirActaCierre, ImprimirAnulados, ImprimirPlanilla, ImprimirRecibo, ImprimirTesoreria } from './pantallas/Imprimir.jsx'
 import { useAviso } from './lib/aviso.jsx'
 
 export default function App() {
@@ -126,16 +126,21 @@ function Aplicacion() {
       imprimir={(rid) => imprimir('recibo', rid)} />
   } else if (vista === 'caja' && cajero) {
     contenido = <Caja caja={caja} recargarCaja={recargarCaja} aviso={aviso}
-      imprimir={(rid) => imprimir('recibo', rid)} imprimirPlanilla={(cid) => imprimir('planilla', cid)} />
+      imprimir={(rid) => imprimir('recibo', rid)} imprimirPlanilla={(cid) => imprimir('planilla', cid)}
+      imprimirTesoreria={() => imprimir('tesoreria')} />
   } else if (vista === 'imprimir' && impresion) {
     const volver = () => ir(impresion.volverA === 'imprimir' ? 'inicio' : impresion.volverA)
-    contenido = impresion.tipo === 'recibo'
-      ? <ImprimirRecibo key={impresion.id} id={impresion.id} volver={volver} aviso={aviso} />
-      : <ImprimirPlanilla key={impresion.id} cajaId={impresion.id} volver={volver} />
+    contenido = {
+      recibo: () => <ImprimirRecibo key={impresion.id} id={impresion.id} volver={volver} aviso={aviso} />,
+      planilla: () => <ImprimirPlanilla key={impresion.id} cajaId={impresion.id} volver={volver} />,
+      tesoreria: () => <ImprimirTesoreria volver={volver} />,
+      anulados: () => <ImprimirAnulados volver={volver} />,
+      acta_cierre: () => <ImprimirActaCierre volver={volver} />
+    }[impresion.tipo]()
   } else if (vista === 'configuracion' && esAsesora) {
-    contenido = <Configuracion aviso={aviso} />
+    contenido = <Configuracion aviso={aviso} imprimirActa={() => imprimir('acta_cierre')} />
   } else if (vista === 'alertas' && esAsesora) {
-    contenido = <Alertas abrir={abrirFicha} aviso={aviso} />
+    contenido = <Alertas abrir={abrirFicha} aviso={aviso} imprimirInforme={() => imprimir('anulados')} />
   } else if (vista === 'revisar' && esAsesora) {
     contenido = <Revisar tipo={tipoRevision} setTipo={setTipoRevision} abrir={abrirFicha} />
   } else if (vista === 'importar' && esAsesora) {

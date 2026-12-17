@@ -30,3 +30,10 @@ Con datos simulados, en PC y celular: configuración, atención, titular, renova
 - Número del primer recibo del sistema y acta de cierre del talonario.
 - Foto de un recibo actual, para ajustar el formato institucional.
 - Nichos vencidos hace mucho: la renovación hoy cuenta desde el vencimiento anterior (p. ej. 2015 → 2020, sigue vencido). Confirmar si es así o si debe contar desde hoy.
+
+## Versión 0.4.1 — impresiones con los modelos oficiales (17/12/2026)
+
+- **Recibo provisorio:** copia del modelo `docs/modelos/caja` (DUPLICADO / ORIGINAL / TRIPLICADO en una hoja A4, numeración de 4 cifras, casillas de medio y concepto, recuadros de cajero y de habilitación). Se agregó el código de verificación (diseño §10). La reimpresión sale marcada "DUPLICADO (REIMPRESIÓN)" para no confundirla con el cuerpo DUPLICADO.
+- **Medios de cobro:** solo efectivo y transferencia, como en el recibo oficial.
+- **Planilla diaria de caja** (hoja 1) y **planilla de entrega a Tesorería** (hoja 2, apaisada, desde la pantalla Caja): con los datos del sistema; el arqueo por billete, las firmas y el visado se completan a mano.
+- **Documentos nuevos (🆕), pendientes de aprobación de Glo** (`src/lib/documentos.js`): formulario de renovación con talón, informe de recibos anulados y acta de cierre del lote de papel. Hasta que se aprueben, el sistema no los imprime.

@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { fecha } from '../lib/expedientes.js'
+import { aprobado } from '../lib/documentos.js'
 import { CONCEPTOS, numeroRecibo, pesos } from '../lib/caja.js'
 
 const hoyISO = () => {
@@ -9,7 +10,7 @@ const hoyISO = () => {
 }
 
 // Configuración (solo la Asesoría): tarifas, numeración de recibos y anulaciones.
-export default function Configuracion({ aviso }) {
+export default function Configuracion({ aviso, imprimirActa }) {
   const [tarifas, setTarifas] = useState([])
   const [num, setNum] = useState(null)
   const [params, setParams] = useState({})
@@ -100,7 +101,8 @@ export default function Configuracion({ aviso }) {
         <h2>Numeración de recibos</h2>
         {num?.ultimo != null ? (
           <p>Fijada el {fecha(num.fijado_en)}. Último número usado: <b>{numeroRecibo(num.ultimo)}</b>; el próximo recibo será el <b>{numeroRecibo(Number(num.ultimo) + 1)}</b>.
-            {num.nota && <><br /><span className="nota">Acta: {num.nota}</span></>}</p>
+            {num.nota && <><br /><span className="nota">Acta: {num.nota}</span></>}
+            {aprobado('acta_cierre_lote') && <><br /><button className="enlace" onClick={imprimirActa}>Imprimir el acta de cierre del lote de papel</button></>}</p>
         ) : (
           <>
             <p>La numeración continúa la del último recibo de papel. Se fija <b>una sola vez</b>, antes del primer recibo.</p>

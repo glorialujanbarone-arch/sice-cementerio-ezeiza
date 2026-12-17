@@ -4,7 +4,7 @@ import { fecha } from '../lib/expedientes.js'
 import { MEDIOS, hora, numeroRecibo, pesos } from '../lib/caja.js'
 
 // Caja diaria del cajero (diseño, sección 10).
-export default function Caja({ caja, recargarCaja, imprimir, imprimirPlanilla, aviso }) {
+export default function Caja({ caja, recargarCaja, imprimir, imprimirPlanilla, imprimirTesoreria, aviso }) {
   const [recibos, setRecibos] = useState([])
   const [cerrando, setCerrando] = useState(false)
   const [obs, setObs] = useState('')
@@ -49,7 +49,10 @@ export default function Caja({ caja, recargarCaja, imprimir, imprimirPlanilla, a
         <section className="tarjeta bienvenida">
           <h1>Caja</h1>
           <p>Su caja está cerrada. Ábrala para poder cobrar y emitir recibos.</p>
-          <div className="acciones"><button className="boton-primario" onClick={abrir}>Abrir caja</button></div>
+          <div className="acciones">
+            <button className="boton-primario" onClick={abrir}>Abrir caja</button>
+            <button className="boton-secundario" onClick={imprimirTesoreria}>Planilla de entrega a Tesorería</button>
+          </div>
         </section>
         {ultimas.length > 0 && (
           <section className="tarjeta">
@@ -77,7 +80,10 @@ export default function Caja({ caja, recargarCaja, imprimir, imprimirPlanilla, a
         <p>Abierta a las {hora(caja.abierta_en)} · {emitidos.length} recibo(s) emitido(s) — total <b>{pesos(total)}</b>.</p>
         <p className="nota">{porMedio.filter(([, v]) => v > 0).map(([m, v]) => `${MEDIOS[m]}: ${pesos(v)}`).join(' · ') || 'Todavía sin cobros.'}</p>
         {!cerrando ? (
-          <div className="acciones"><button className="boton-secundario" onClick={() => setCerrando(true)}>Cerrar caja</button></div>
+          <div className="acciones">
+            <button className="boton-secundario" onClick={() => setCerrando(true)}>Cerrar caja</button>
+            <button className="boton-secundario" onClick={imprimirTesoreria}>Planilla de entrega a Tesorería</button>
+          </div>
         ) : (
           <div className="subpanel">
             <label className="motivo">Observaciones (opcional)

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { fecha } from '../lib/expedientes.js'
+import { aprobado } from '../lib/documentos.js'
 import { ALERTAS, hora, numeroRecibo, pesos } from '../lib/caja.js'
 
 // Área de la Asesoría: alertas e informe de anulados (diseño, secciones 4 y 10).
-export default function Alertas({ abrir, aviso }) {
+export default function Alertas({ abrir, aviso, imprimirInforme }) {
   const [alertas, setAlertas] = useState(null)
   const [anulados, setAnulados] = useState([])
   const [notas, setNotas] = useState({})
@@ -71,6 +72,9 @@ export default function Alertas({ abrir, aviso }) {
 
       <section className="tarjeta">
         <h2>Informe de anulados pendientes de aprobación</h2>
+        {anulados.length > 0 && aprobado('informe_anulados') && (
+          <div className="acciones"><button className="boton-secundario" onClick={imprimirInforme}>Imprimir informe de anulados</button></div>
+        )}
         {anulados.length === 0 ? <p className="nota">No hay anulaciones pendientes.</p> : (
           <div className="tabla-contenedor">
             <table className="tabla tabla-compacta">

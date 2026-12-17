@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { fecha } from '../lib/expedientes.js'
-import { MEDIOS, RESULTADOS, hora, numeroRecibo, pesos } from '../lib/caja.js'
+import { MEDIOS, MEDIOS_COBRO, RESULTADOS, hora, numeroRecibo, pesos } from '../lib/caja.js'
 
 // ---------------------------------------------------------------------
 // Atención en el mostrador (diseño, sección 4) + renovación con recibo.
@@ -168,7 +168,7 @@ function Renovar({ e, atencion, caja, aviso, cancelar, alCobrar, irACaja }) {
         <div className="campos">
           <label>Medio de pago
             <select value={medio} onChange={(ev) => setMedio(ev.target.value)}>
-              {Object.entries(MEDIOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              {Object.entries(MEDIOS_COBRO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </label>
           {medio === 'transferencia' && (
