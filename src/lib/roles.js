@@ -16,7 +16,7 @@ export const INICIO_POR_ROL = {
   jefe_gabinete: ['Tablero con gráficos', 'Consulta de expedientes (solo lectura)'],
   supervisora_admin: ['Validación del día', 'Configuración de la guardia', 'Planes de pago'],
   supervisor_campo: ['Revisión de marcas de campo', 'Exhumaciones confirmadas en vivo'],
-  administrativo: ['Buscador de expedientes', 'Turnos del día', 'Caja'],
+  administrativo: ['Turnos del día', 'Caja'],
   pozero: ['Tareas del día', 'Rastrillaje']
 }
 
@@ -30,7 +30,13 @@ export const ACCIONES = {
   modificacion_usuario: 'Modificación de usuario',
   permiso_individual: 'Cambio de permiso individual',
   alta_usuario: 'Alta de usuario',
-  restablecimiento_de_clave: 'Restablecimiento de contraseña'
+  restablecimiento_de_clave: 'Restablecimiento de contraseña',
+  importacion_libro_inicio: 'Inicio de importación del Libro',
+  importacion_libro: 'Importación del Libro',
+  importacion_libro_descartada: 'Importación del Libro descartada',
+  correccion_expediente: 'Corrección de expediente',
+  correccion_renovacion: 'Corrección de renovación',
+  revision_resuelta: 'Revisión resuelta'
 }
 
 // El personal sin email entra con un nombre de usuario. Por dentro se usa un

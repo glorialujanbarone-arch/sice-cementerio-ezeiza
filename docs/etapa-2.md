@@ -1,0 +1,35 @@
+# SICE — Etapa 2: el Libro dentro del sistema (versión 0.3.0)
+
+Aprobada por Glo el 17/12/2026. Diseño: secciones 3, 4, 21 y 22.
+
+## Qué incluye
+
+- **Importar Libro** (solo la Asesoría, desde *Inicio*): se elige el Excel en la computadora y el navegador lo lee **ahí mismo**. El archivo no pasa por GitHub ni por el chat. Se lee solo la **Hoja1**; la Hoja2 y la Hoja3 no se envían.
+  - Antes de guardar se muestra una vista previa: cifras comparadas con las esperadas (13.031 expedientes, 2.112 rojas, 211 rojas sin fecha, 1.028 celestes, 766 parcelas dobles), N° repetidos y faltantes, colores encontrados (Glo confirma cuál es rojo y cuál celeste), títulos de columnas y los primeros expedientes.
+  - Queda en la auditoría el nombre del archivo y su huella SHA-256.
+  - Se puede **descartar** y volver a importar mientras no se haya hecho ninguna corrección.
+- **Buscador** (todos los roles, menú *Expedientes*): apellido o nombre sin tildes ni mayúsculas, parcela (exacta o que empiece con), N° de orden y DNI con o sin puntos. Busca mientras se escribe.
+- **Ficha del expediente**: datos, ubicación, línea de tiempo (inhumación → renovaciones → exhumación) y semáforo (verde al día, amarillo a 60 días, rojo vencido; gris si no hay vencimiento registrado).
+  - Datos del deudo (teléfono y vínculo del Libro): solo con el permiso *ver datos de deudos* (el Personal de Campo no los ve).
+  - Abrir una ficha queda registrado (registro silencioso de consultas, sección 4).
+- **Para revisar** (solo la Asesoría): lo dudoso del Libro agrupado por tipo. Cada caso se resuelve desde la ficha escribiendo qué se verificó.
+- **Corregir datos** (solo la Asesoría): desde la ficha, con motivo obligatorio. La auditoría guarda el dato anterior, el nuevo y el motivo. La **fila original del Libro** se conserva siempre y se puede ver en la ficha.
+
+## Reglas de la importación (sección 21)
+
+- Se importa todo; **nada se corrige solo**. Lo dudoso entra marcado: fechas imposibles o ilegibles, fallecimiento posterior a la inhumación, N° de orden repetido o faltante, DNI repetido, sector o destino no reconocido, rojas sin fecha de exhumación (entran como *posible exhumado*), fecha de exhumación en fila no roja, celestes de la gestión anterior, doble ocupación en tierra.
+- Rojo = exhumado. Celeste = no se cambia el estado; se marca para verificar.
+- Destino: se normaliza a TIERRA / NICHO ATAÚD / NICHO URNA / OSARIO; el texto original se guarda.
+- Cochería: solo se pasa a mayúsculas sin tildes. **No se unifican nombres parecidos** (GABARELLA / GABARRELLA…) sin el OK de Glo.
+
+## Base de datos
+
+- `supabase/migrations/0004_libro_buscador.sql`, aplicada el 17/12/2026 (tablas vacías hasta que Glo importe).
+- Tablas: `expedientes`, `renovaciones`, `expedientes_deudo`, `expedientes_original`, `revisiones`, `importaciones`, `consultas`. Desde la app no se puede escribir directo: todo pasa por funciones que verifican el permiso y dejan rastro.
+- Verificado con 25 pruebas en una transacción deshecha (importación por lotes, no finaliza si faltan filas, buscador con y sin tildes, DNI con y sin puntos, orden y parcela; correcciones con motivo y auditoría; no se puede descartar con correcciones; administrativo y pozero no corrigen; el pozero no ve datos del deudo; el anónimo no ve nada).
+- Rendimiento medido con 13.031 expedientes: lote de 250 filas en 43 ms; cada búsqueda unos 160 ms.
+
+## Pendiente de confirmar con Glo
+
+- **Plazo inicial** de una inhumación sin renovaciones (tierra y nicho): hoy el semáforo usa solo los vencimientos escritos en el Libro; si no hay, muestra "Sin vencimiento registrado".
+- Unificación de nombres de cocherías.

@@ -9,18 +9,33 @@ import Inicio from './pantallas/Inicio.jsx'
 import Usuarios from './pantallas/Usuarios.jsx'
 import Auditoria from './pantallas/Auditoria.jsx'
 import EstadoSistema from './pantallas/EstadoSistema.jsx'
+import Expedientes from './pantallas/Expedientes.jsx'
+import Ficha from './pantallas/Ficha.jsx'
+import Revisar from './pantallas/Revisar.jsx'
+import ImportarLibro from './pantallas/ImportarLibro.jsx'
 
 export default function App() {
   const [sesion, setSesion] = useState(undefined) // undefined = cargando
   const [perfil, setPerfil] = useState(null)
   const [vista, setVista] = useState('inicio')
   const [mensaje, setMensaje] = useState('')
+  const [busqueda, setBusqueda] = useState('')
+  const [tipoRevision, setTipoRevision] = useState(null)
+  const [ficha, setFicha] = useState(null) // { id, volverA }
+
+  const ir = useCallback((v) => { setVista(v); window.scrollTo(0, 0) }, [])
+  const abrirFicha = useCallback((id) => {
+    setFicha((f) => ({ id, volverA: vista === 'ficha' ? f?.volverA : vista }))
+    ir('ficha')
+  }, [vista, ir])
 
   const salir = useCallback(async (accion = 'salida') => {
     await supabase.rpc('registrar_evento', { p_accion: accion })
     await supabase.auth.signOut()
     setPerfil(null)
     setVista('inicio')
+    setBusqueda('')
+    setFicha(null)
     if (accion === 'cierre_por_inactividad') {
       setMensaje(`La sesión se cerró por ${MINUTOS_INACTIVIDAD} minutos sin uso. Ingrese nuevamente.`)
     }
@@ -54,6 +69,7 @@ export default function App() {
 
   const puede = (p) => perfil?.permisos?.includes(p)
   const habilitado = perfil?.activo && perfil?.rol
+  const esAsesora = perfil?.rol === 'asesora'
 
   let contenido
   if (sesion === undefined || (sesion && !perfil)) {
@@ -71,12 +87,20 @@ export default function App() {
   } else if (perfil.debe_cambiar_clave || vista === 'clave') {
     contenido = <CambiarClave obligatorio={perfil.debe_cambiar_clave}
       alTerminar={async () => { await cargarPerfil(); setVista('inicio') }} />
+  } else if (vista === 'expedientes') {
+    contenido = <Expedientes busqueda={busqueda} setBusqueda={setBusqueda} abrir={abrirFicha} />
+  } else if (vista === 'ficha' && ficha) {
+    contenido = <Ficha key={ficha.id} id={ficha.id} perfil={perfil} volver={() => ir(ficha.volverA || 'expedientes')} />
+  } else if (vista === 'revisar' && esAsesora) {
+    contenido = <Revisar tipo={tipoRevision} setTipo={setTipoRevision} abrir={abrirFicha} />
+  } else if (vista === 'importar' && esAsesora) {
+    contenido = <ImportarLibro irARevisar={() => ir('revisar')} />
   } else if (vista === 'usuarios' && puede('administrar_usuarios')) {
     contenido = <Usuarios perfil={perfil} />
   } else if (vista === 'auditoria' && puede('ver_auditoria')) {
     contenido = <Auditoria />
   } else {
-    contenido = <Inicio perfil={perfil} />
+    contenido = <Inicio perfil={perfil} ir={ir} />
   }
 
   const menu = habilitado && !perfil.debe_cambiar_clave
@@ -100,14 +124,18 @@ export default function App() {
           </div>
           {menu && (
             <nav className="menu" aria-label="Menú principal">
-              <button className={vista === 'inicio' ? 'activo' : ''} onClick={() => setVista('inicio')}>Inicio</button>
+              <button className={vista === 'inicio' ? 'activo' : ''} onClick={() => ir('inicio')}>Inicio</button>
+              <button className={vista === 'expedientes' || vista === 'ficha' ? 'activo' : ''} onClick={() => ir('expedientes')}>Expedientes</button>
+              {esAsesora && (
+                <button className={vista === 'revisar' ? 'activo' : ''} onClick={() => ir('revisar')}>Para revisar</button>
+              )}
               {puede('administrar_usuarios') && (
-                <button className={vista === 'usuarios' ? 'activo' : ''} onClick={() => setVista('usuarios')}>Usuarios</button>
+                <button className={vista === 'usuarios' ? 'activo' : ''} onClick={() => ir('usuarios')}>Usuarios</button>
               )}
               {puede('ver_auditoria') && (
-                <button className={vista === 'auditoria' ? 'activo' : ''} onClick={() => setVista('auditoria')}>Auditoría</button>
+                <button className={vista === 'auditoria' ? 'activo' : ''} onClick={() => ir('auditoria')}>Auditoría</button>
               )}
-              <button className={vista === 'clave' ? 'activo' : ''} onClick={() => setVista('clave')}>Cambiar contraseña</button>
+              <button className={vista === 'clave' ? 'activo' : ''} onClick={() => ir('clave')}>Cambiar contraseña</button>
               <button className="salir" onClick={() => salir()}>Salir</button>
             </nav>
           )}

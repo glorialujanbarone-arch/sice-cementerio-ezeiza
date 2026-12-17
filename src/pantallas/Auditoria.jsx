@@ -30,6 +30,13 @@ export default function Auditoria() {
     }
     if (ev.accion === 'permiso_individual') return `${quien || ''}: ${d.permiso} (${d.valor})`
     if (ev.accion === 'alta_cuenta' || ev.accion === 'restablecimiento_de_clave') return quien || ''
+    const cambios = (a, b) => Object.keys(b || {}).map((k) => `${k}: ${a?.[k] ?? '—'} → ${b[k] ?? '—'}`).join(', ')
+    if (ev.accion === 'correccion_expediente') return `N° ${d.nro_orden ?? 's/n'}: ${cambios(d.antes, d.despues)}. Motivo: ${d.motivo}`
+    if (ev.accion === 'correccion_renovacion') return `${d.numero}.ª renovación: ${cambios(d.antes, d.despues)}. Motivo: ${d.motivo}`
+    if (ev.accion === 'revision_resuelta') return `${d.detalle || d.tipo}. Resolución: ${d.resolucion}`
+    if (ev.accion === 'importacion_libro_inicio') return `${d.archivo} (${d.filas} filas)`
+    if (ev.accion === 'importacion_libro') return `${d.expedientes} expedientes, ${d.revisiones} casos para revisar`
+    if (ev.accion === 'importacion_libro_descartada') return `${d.expedientes_borrados} expedientes borrados`
     if (ev.accion === 'alta_usuario') return `${d.nombre || quien || ''} (usuario ${d.usuario}), ${ROLES[d.rol] || d.rol}`
     return ''
   }
