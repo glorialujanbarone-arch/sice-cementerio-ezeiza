@@ -73,7 +73,7 @@ h1, h2, p { margin: 0; }
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 .modulo { display: grid; gap: 6px; align-content: start; position: relative; }
-.modulo h2 { font-size: 1.05rem; color: var(--texto); }
+.modulo h2 { font-size: 1.05rem; color: var(--texto); padding-right: 104px; }
 .modulo p { color: var(--texto-suave); font-size: 0.92rem; }
 .icono {
   width: 48px; height: 48px; border-radius: 12px;
