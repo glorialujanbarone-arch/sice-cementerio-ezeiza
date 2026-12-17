@@ -13,8 +13,18 @@ import Expedientes from './pantallas/Expedientes.jsx'
 import Ficha from './pantallas/Ficha.jsx'
 import Revisar from './pantallas/Revisar.jsx'
 import ImportarLibro from './pantallas/ImportarLibro.jsx'
+import Caja from './pantallas/Caja.jsx'
+import Configuracion from './pantallas/Configuracion.jsx'
+import Alertas from './pantallas/Alertas.jsx'
+import { ImprimirPlanilla, ImprimirRecibo } from './pantallas/Imprimir.jsx'
+import { useAviso } from './lib/aviso.jsx'
 
 export default function App() {
+  return <ProveedorAvisos><Aplicacion /></ProveedorAvisos>
+}
+
+function Aplicacion() {
+  const aviso = useAviso()
   const [sesion, setSesion] = useState(undefined) // undefined = cargando
   const [perfil, setPerfil] = useState(null)
   const [vista, setVista] = useState('inicio')
@@ -22,6 +32,9 @@ export default function App() {
   const [busqueda, setBusqueda] = useState('')
   const [tipoRevision, setTipoRevision] = useState(null)
   const [ficha, setFicha] = useState(null) // { id, volverA }
+  const [caja, setCaja] = useState(null)
+  const [atencion, setAtencion] = useState(null)
+  const [impresion, setImpresion] = useState(null) // { tipo, id, volverA }
 
   const ir = useCallback((v) => { setVista(v); window.scrollTo(0, 0) }, [])
   const abrirFicha = useCallback((id) => {
@@ -36,6 +49,8 @@ export default function App() {
     setVista('inicio')
     setBusqueda('')
     setFicha(null)
+    setCaja(null)
+    setAtencion(null)
     if (accion === 'cierre_por_inactividad') {
       setMensaje(`La sesión se cerró por ${MINUTOS_INACTIVIDAD} minutos sin uso. Ingrese nuevamente.`)
     }
@@ -64,6 +79,22 @@ export default function App() {
     if (sesion) { setMensaje(''); cargarPerfil() } else setPerfil(null)
   }, [sesion?.user?.id, cargarPerfil]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const cajero = perfil?.permisos?.includes('caja') && perfil?.activo
+  const recargarCaja = useCallback(async () => {
+    if (!cajero) return
+    const { data } = await supabase.from('cajas').select('*').eq('usuario_id', perfil.id).is('cerrada_en', null).maybeSingle()
+    setCaja(data)
+  }, [cajero, perfil?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const recargarAtencion = useCallback(async () => {
+    if (!cajero) return
+    const { data } = await supabase.from('atenciones').select('*, expedientes(nro_orden, fallecido)')
+      .eq('usuario_id', perfil.id).is('fin', null).maybeSingle()
+    setAtencion(data ? { ...data, nro_orden: data.expedientes?.nro_orden, fallecido: data.expedientes?.fallecido } : null)
+  }, [cajero, perfil?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { recargarCaja(); recargarAtencion() }, [recargarCaja, recargarAtencion])
+
+  const imprimir = useCallback((tipo, id) => { setImpresion({ tipo, id, volverA: vista }); ir('imprimir') }, [vista, ir])
+
   const alVencer = useCallback(() => salir('cierre_por_inactividad'), [salir])
   useInactividad(Boolean(sesion), alVencer)
 
@@ -90,7 +121,21 @@ export default function App() {
   } else if (vista === 'expedientes') {
     contenido = <Expedientes busqueda={busqueda} setBusqueda={setBusqueda} abrir={abrirFicha} />
   } else if (vista === 'ficha' && ficha) {
-    contenido = <Ficha key={ficha.id} id={ficha.id} perfil={perfil} volver={() => ir(ficha.volverA || 'expedientes')} />
+    contenido = <Ficha key={ficha.id} id={ficha.id} perfil={perfil} volver={() => ir(ficha.volverA || 'expedientes')}
+      atencion={atencion} caja={caja} recargarAtencion={recargarAtencion} irACaja={() => ir('caja')}
+      imprimir={(rid) => imprimir('recibo', rid)} />
+  } else if (vista === 'caja' && cajero) {
+    contenido = <Caja caja={caja} recargarCaja={recargarCaja} aviso={aviso}
+      imprimir={(rid) => imprimir('recibo', rid)} imprimirPlanilla={(cid) => imprimir('planilla', cid)} />
+  } else if (vista === 'imprimir' && impresion) {
+    const volver = () => ir(impresion.volverA === 'imprimir' ? 'inicio' : impresion.volverA)
+    contenido = impresion.tipo === 'recibo'
+      ? <ImprimirRecibo key={impresion.id} id={impresion.id} volver={volver} aviso={aviso} />
+      : <ImprimirPlanilla key={impresion.id} cajaId={impresion.id} volver={volver} />
+  } else if (vista === 'configuracion' && esAsesora) {
+    contenido = <Configuracion aviso={aviso} />
+  } else if (vista === 'alertas' && esAsesora) {
+    contenido = <Alertas abrir={abrirFicha} aviso={aviso} />
   } else if (vista === 'revisar' && esAsesora) {
     contenido = <Revisar tipo={tipoRevision} setTipo={setTipoRevision} abrir={abrirFicha} />
   } else if (vista === 'importar' && esAsesora) {
@@ -100,13 +145,13 @@ export default function App() {
   } else if (vista === 'auditoria' && puede('ver_auditoria')) {
     contenido = <Auditoria />
   } else {
-    contenido = <Inicio perfil={perfil} ir={ir} />
+    contenido = <Inicio perfil={perfil} ir={ir} caja={caja} />
   }
 
   const menu = habilitado && !perfil.debe_cambiar_clave
 
   return (
-    <ProveedorAvisos>
+    <>
       <div className="pagina">
         <header className="encabezado">
           <div className="encabezado-interno">
@@ -126,6 +171,12 @@ export default function App() {
             <nav className="menu" aria-label="Menú principal">
               <button className={vista === 'inicio' ? 'activo' : ''} onClick={() => ir('inicio')}>Inicio</button>
               <button className={vista === 'expedientes' || vista === 'ficha' ? 'activo' : ''} onClick={() => ir('expedientes')}>Expedientes</button>
+              {cajero && (
+                <button className={vista === 'caja' ? 'activo' : ''} onClick={() => ir('caja')}>Caja{caja ? '' : ' (cerrada)'}</button>
+              )}
+              {esAsesora && (
+                <button className={vista === 'alertas' ? 'activo' : ''} onClick={() => ir('alertas')}>Alertas</button>
+              )}
               {esAsesora && (
                 <button className={vista === 'revisar' ? 'activo' : ''} onClick={() => ir('revisar')}>Para revisar</button>
               )}
@@ -141,11 +192,17 @@ export default function App() {
           )}
         </header>
 
+        {menu && atencion && !(vista === 'ficha' && ficha?.id === atencion.expediente_id) && (
+          <div className="banda-atencion no-imprimir" role="status">
+            Atención en curso: <b>{atencion.visitante_nombre}</b> — expediente N° {atencion.nro_orden ?? 's/n'}
+            <button className="boton-secundario" onClick={() => abrirFicha(atencion.expediente_id)}>Ir a la ficha</button>
+          </div>
+        )}
         <main className="contenido">{contenido}</main>
 
         <footer className="pie">Municipalidad de Ezeiza — Cementerio Municipal</footer>
       </div>
-    </ProveedorAvisos>
+    </>
   )
 }
 

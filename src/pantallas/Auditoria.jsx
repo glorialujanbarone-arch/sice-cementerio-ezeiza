@@ -36,6 +36,18 @@ export default function Auditoria() {
     if (ev.accion === 'revision_resuelta') return `${d.detalle || d.tipo}. Resolución: ${d.resolucion}`
     if (ev.accion === 'importacion_libro_inicio') return `${d.archivo} (${d.filas} filas)`
     if (ev.accion === 'importacion_libro') return `${d.expedientes} expedientes, ${d.revisiones} casos para revisar`
+    const nro = (n) => String(n).padStart(8, '0')
+    if (ev.accion === 'recibo_emitido') return `Recibo ${nro(d.numero)} — exp. N° ${d.nro_orden ?? 's/n'} — $ ${d.importe} (${d.medio})`
+    if (ev.accion === 'recibo_reimpreso') return `Recibo ${nro(d.numero)} — impresión N° ${d.impresion}`
+    if (ev.accion === 'recibo_anulado') return `Recibo ${nro(d.numero)} — $ ${d.importe}. Motivo: ${d.motivo}`
+    if (ev.accion === 'anulacion_aprobada') return `Recibo ${nro(d.numero)}`
+    if (ev.accion === 'tarifa_cargada') return `${d.concepto}: $ ${d.importe} desde ${d.vigente_desde}${d.ordenanza ? ` (${d.ordenanza})` : ''}`
+    if (ev.accion === 'numeracion_recibos') return `Primer recibo N° ${nro(d.primer_numero)}. ${d.nota}`
+    if (ev.accion === 'caja_cerrada') return `${d.recibos} recibos, total $ ${d.total}, ${d.anulados} anulados`
+    if (ev.accion === 'titular_cargado') return `${d.nombre}`
+    if (ev.accion === 'excepcion_autorizada' || ev.accion === 'bloqueo_judicial' || ev.accion === 'desbloqueo_judicial') return `${d.anios ? d.anios + ' año(s). ' : ''}${d.motivo}`
+    if (ev.accion === 'alerta_cerrada') return `${d.detalle}. Nota: ${d.nota}`
+    if (ev.accion === 'parametro_cambiado') return `Anulación solo en el día: ${d.antes} → ${d.despues}`
     if (ev.accion === 'importacion_libro_descartada') return `${d.expedientes_borrados} expedientes borrados`
     if (ev.accion === 'alta_usuario') return `${d.nombre || quien || ''} (usuario ${d.usuario}), ${ROLES[d.rol] || d.rol}`
     return ''

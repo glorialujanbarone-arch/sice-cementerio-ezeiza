@@ -11,12 +11,12 @@ export const ROLES = {
 
 // Lo que cada rol va a encontrar en su inicio (diseño, sección 20).
 export const INICIO_POR_ROL = {
-  asesora: ['Alertas y auditoría', 'Aprobaciones pendientes', 'Tablero general'],
+  asesora: ['Aprobaciones pendientes', 'Tablero general'],
   director: ['Tablero con gráficos', 'Consulta de expedientes (solo lectura)'],
   jefe_gabinete: ['Tablero con gráficos', 'Consulta de expedientes (solo lectura)'],
   supervisora_admin: ['Validación del día', 'Configuración de la guardia', 'Planes de pago'],
   supervisor_campo: ['Revisión de marcas de campo', 'Exhumaciones confirmadas en vivo'],
-  administrativo: ['Turnos del día', 'Caja'],
+  administrativo: ['Turnos del día'],
   pozero: ['Tareas del día', 'Rastrillaje']
 }
 
@@ -36,7 +36,22 @@ export const ACCIONES = {
   importacion_libro_descartada: 'Importación del Libro descartada',
   correccion_expediente: 'Corrección de expediente',
   correccion_renovacion: 'Corrección de renovación',
-  revision_resuelta: 'Revisión resuelta'
+  revision_resuelta: 'Revisión resuelta',
+  tarifa_cargada: 'Tarifa cargada',
+  parametro_cambiado: 'Cambio de configuración',
+  numeracion_recibos: 'Numeración de recibos fijada',
+  bloqueo_judicial: 'Bloqueo judicial',
+  desbloqueo_judicial: 'Bloqueo judicial levantado',
+  excepcion_autorizada: 'Renovación de excepción autorizada',
+  caja_abierta: 'Apertura de caja',
+  caja_cerrada: 'Cierre de caja',
+  titular_cargado: 'Titular cargado',
+  titular_actualizado: 'Datos del titular actualizados',
+  recibo_emitido: 'Recibo emitido',
+  recibo_reimpreso: 'Recibo reimpreso (DUPLICADO)',
+  recibo_anulado: 'Recibo anulado',
+  anulacion_aprobada: 'Anulación aprobada',
+  alerta_cerrada: 'Alerta cerrada'
 }
 
 // El personal sin email entra con un nombre de usuario. Por dentro se usa un
