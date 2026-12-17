@@ -9,3 +9,6 @@ dist/
 !.env.example
 *.local
 .DS_Store
+
+# Modelos en blanco (sin datos personales) sí se versionan
+!docs/modelos/**
