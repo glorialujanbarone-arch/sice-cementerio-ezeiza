@@ -25,29 +25,28 @@ Qué quedó hecho y qué falta hacer (con cuentas que crea Glo).
 - La clave **"service_role" / "secret" de Supabase NUNCA va en la app** ni en ningún lado del repositorio.
 - Mientras no estén cargadas, la pantalla muestra "Base de datos: **Pendiente de configuración**".
 
-## 3. Pasos pendientes (requieren su OK y los hace Glo)
+## 3. Configuración realizada (17/12/2026)
 
-### Paso A — Crear la cuenta de Supabase (gratis)
-1. Entrar a supabase.com → *Start your project* → registrarse (sugerido: con la cuenta del cementerio).
-2. *New project*: nombre `sice`, región **South America (São Paulo)**, plan **Free**.
-3. Inventar una contraseña de la base y **guardarla usted** (no me la pase).
-4. Cuando termine, ir a *Project Settings → API* y copiar:
-   - **Project URL** → va en `VITE_SUPABASE_URL`
-   - **anon / publishable key** → va en `VITE_SUPABASE_ANON_KEY`
+Se usaron las cuentas existentes de la app anterior; no se creó ninguna cuenta nueva.
 
-> Nota del plan gratis: si el proyecto pasa 7 días sin uso, Supabase lo pausa. Se reactiva con un clic.
+**Supabase** (organización "Cementerio Ezeiza", plan gratis):
+- Proyecto nuevo **`sice`**, separado del proyecto de la app anterior.
+- Región: **South America (São Paulo)**, se elige con el enlace "Need a specific region?". La opción general "Americas" lo ubica en EE. UU.
+- Opciones: Data API **activada**; "Grant API access to new tables automatically" **desactivada**; "Enable RLS on new tables automatically" **activada**.
+  - Consecuencia técnica: cada tabla nueva nace cerrada. En la Etapa 1 hay que dar los permisos (GRANT) y las reglas RLS de forma explícita.
+- La contraseña de la base la guarda Glo. No está en el sistema ni en el repositorio.
+- Límite del plan gratis: 2 proyectos activos (hoy ocupados: app anterior y `sice`).
 
-### Paso B — Crear la cuenta de Cloudflare y publicar (gratis)
-1. Entrar a dash.cloudflare.com → registrarse.
-2. *Workers & Pages → Create → Pages → Connect to Git* → autorizar GitHub y elegir `sice-cementerio-ezeiza`.
-3. Configuración de compilación:
-   - Framework preset: **Vite** (o "None")
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-   - Rama de producción: `main` (cuando se apruebe esta etapa)
-4. En *Environment variables* agregar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con los valores del Paso A.
-5. *Save and Deploy*. Queda una dirección del tipo `https://sice-xxxx.pages.dev`.
-6. Cada vez que se guarden cambios en GitHub, Cloudflare publica solo.
+**Cloudflare Pages** (cuenta de las apps anteriores):
+- Proyecto **`sice-ezeiza`** → **https://sice-ezeiza.pages.dev**
+- Conectado al repositorio `sice-cementerio-ezeiza`, rama de producción `main`.
+- Build command: `npm run build` · Output: `dist` · Framework preset: None.
+- Variables de entorno cargadas en Cloudflare: `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (clave pública `sb_publishable_…`).
+- El menú nuevo de Cloudflare ("Create application") lleva a *Workers*. A *Pages* se entra desde
+  `dash.cloudflare.com/<cuenta>/workers-and-pages/create/pages`.
+- Cada cambio que se guarda en `main` se publica solo.
+
+**Verificación:** la app publicada muestra "Base de datos: Conectado" y ofrece "Instalar aplicación".
 
 ### Paso C — Instalar la app
 - **PC (Chrome o Edge):** abrir la dirección y tocar el botón **"Instalar aplicación"** (o el ícono de instalar en la barra de direcciones).
