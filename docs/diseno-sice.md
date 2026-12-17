@@ -403,6 +403,15 @@ Glo administra los usuarios y habilita o quita capacidades a cada uno según su 
   - **informe mensual de tareas de Glo** (para facturar).
 - **RAFAM:** los lotes exportados quedan marcados "enviado a RAFAM". Formato estándar Excel o CSV (ya conversado con Cómputos).
 - **Cada exporte queda en el log.**
+- **Exportar en TODAS las pantallas** (decidido el 17/12/2026):
+  - Botón **"Exportar"** igual en toda pantalla que muestre datos (listas, búsquedas, Para revisar, alertas, caja, recibos y anulados, auditoría, consultas, turnos, planes, notificaciones, osario, usuarios, y cada módulo futuro).
+  - **Formatos:** Excel (título, fecha, filtros aplicados; si es "todo", una hoja por tipo más una hoja de resumen), PDF institucional con membrete y CSV.
+  - **Exporta TODOS los registros del filtro**, no solo la página visible.
+  - **"Para revisar" como planilla de trabajo:** tipo de error, N° de orden, fallecido, dato del Libro, problema detectado, y columna en blanco "Corrección / verificado".
+  - **Devolver correcciones:** se sube la planilla de "Para revisar" corregida, el sistema muestra cambio por cambio, Glo aprueba y se aplica con registro en la auditoría.
+  - **Ficha del expediente en PDF completo:** datos, línea de tiempo, renovaciones, pagos, planes, notificaciones, anotaciones y fotos vinculadas.
+  - **Permisos:** el botón aparece solo para quien puede exportar esa pantalla (ver arriba). Sin sección "Mis exportes": el registro queda solo en la auditoría.
+  - **Nombres de archivo:** `SICE_<Pantalla>_<Filtro>_<AAAA-MM-DD>.<ext>`.
 
 ---
 
